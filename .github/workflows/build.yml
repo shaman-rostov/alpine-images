@@ -26,6 +26,7 @@ jobs:
           - { image: postgres-alpine, dir: postgres/18, kind: postgres }
           - { image: postgres-alpine, dir: postgres/16, kind: postgres }
           - { image: caddy-alpine, dir: caddy, kind: caddy }
+          - { image: redis-alpine, dir: redis, kind: redis }
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
     steps:

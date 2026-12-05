@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the image with its default entrypoint and checks that it serves.
-# Usage: test.sh <postgres|caddy> <image> <expected version>
+# Usage: test.sh <postgres|caddy|redis> <image> <expected version>
 set -euo pipefail
 KIND=${1:?kind}; IMAGE=${2:?image}; VERSION=${3:?version}
 name=$KIND-test-$$
@@ -21,5 +21,10 @@ case $KIND in
     # the binary is rebuilt from source: it must be the base image's release
     docker exec "$name" caddy version | grep -q "^v$VERSION " || { echo "FAIL: caddy is not v$VERSION (CADDY_VERSION out of step with the base)"; exit 1; }
     echo "PASS $(docker exec "$name" caddy version | cut -d' ' -f1), $(docker exec "$name" caddy build-info | sed -n 's/^go\t//p')" ;;
+  redis)
+    docker run -d --name "$name" "$IMAGE" >/dev/null
+    wait_for docker exec "$name" redis-cli ping
+    docker exec "$name" redis-server --version | grep -q "v=$VERSION " || { echo "FAIL: not redis $VERSION"; exit 1; }
+    echo "PASS redis $VERSION" ;;
   *) echo "unknown kind $KIND"; exit 2 ;;
 esac
