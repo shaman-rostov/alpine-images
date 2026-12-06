@@ -1,8 +1,8 @@
 version: 2
 updates:
-  # a new postgres or caddy major is a deliberate change (data migration, config), not a routine bump
+  # a new postgres, caddy or redis major is a deliberate change (data migration, config), not a routine bump
   - package-ecosystem: docker
-    directories: [/postgres/18, /postgres/16, /caddy]
+    directories: [/postgres/18, /postgres/16, /caddy, /redis]
     schedule:
       interval: weekly
     ignore:
