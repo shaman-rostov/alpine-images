@@ -1,0 +1,57 @@
+name: Patched upstream images
+
+# Publishes ghcr.io/<owner>/<image>-patched:<upstream version> (and :<version>-<commit>): third-party images with
+# security fixes that upstream has not released yet. arm64 only, which is what the server runs.
+on:
+  push:
+    branches: [main]
+    paths: [patched/**, .github/workflows/patched.yml]
+  pull_request:
+    paths: [patched/**, .github/workflows/patched.yml]
+  schedule:
+    - cron: "53 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: uptime-kuma, port: 3001 }
+          - { name: element-web, port: 80 }
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}-patched
+      DIR: patched/${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Upstream version
+        id: v
+        run: echo "version=$(sed -nE 's/^FROM [^:]+:v?([0-9.]+).*@.*/\1/p' "$DIR/Dockerfile")" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: docker build --pull -t test --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" "$DIR"
+      - name: Smoke test, the web UI answers
+        run: |
+          docker run -d --name smoke -p 18080:${{ matrix.port }} test
+          for i in $(seq 40); do
+            curl -fsSL -o /dev/null http://127.0.0.1:18080/ && exit 0
+            sleep 3
+          done
+          docker logs smoke; exit 1
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          for tag in "$VERSION" "$VERSION-$GITHUB_SHA" "$VERSION-$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"; do
+            docker tag test "$IMAGE:$tag"; docker push "$IMAGE:$tag"
+          done
