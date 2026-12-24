@@ -7,7 +7,7 @@ ARG XCADDY_VERSION=v0.4.7
 ARG COMPRESS_VERSION=v1.20.5
 
 # cross-compiled on the build platform (no emulation); xcaddy honours GOOS/GOARCH
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 ARG CADDY_VERSION XCADDY_VERSION COMPRESS_VERSION TARGETOS TARGETARCH
 RUN apk add --no-cache git \
  && go install github.com/caddyserver/xcaddy/cmd/xcaddy@$XCADDY_VERSION \
