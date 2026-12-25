@@ -9,6 +9,6 @@ WORKDIR /src
 RUN go mod init build && go get github.com/tianon/gosu@$GOSU_VERSION \
  && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags=-s -o /out/gosu github.com/tianon/gosu
 
-FROM postgres:16.15-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
+FROM postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
 RUN apk upgrade --no-cache
 COPY --from=gosu /out/gosu /usr/local/bin/gosu

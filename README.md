@@ -6,7 +6,7 @@ oracle host: same configuration, paths, user, entrypoint and volumes.
 
 | Image | Base | Tags |
 |---|---|---|
-| `ghcr.io/shaman-rostov/postgres-alpine` | `postgres:<version>-alpine` (`postgres/18`, `postgres/16`) | `18`, `18.6`, `16`, `16.15`, `<version>-<commit>` |
+| `ghcr.io/shaman-rostov/postgres-alpine` | `postgres:<version>-alpine` (`postgres/18`, `postgres/16`) | `18`, `18.7`, `16`, `16.16`, `<version>-<commit>` |
 | `ghcr.io/shaman-rostov/caddy-alpine` | `caddy:<version>-alpine` | `2`, `2.11.9`, `<version>-<commit>` |
 | `ghcr.io/shaman-rostov/redis-alpine` | `redis:<version>-alpine` (`redis`) | `7`, `7.4.12`, `<version>-<commit>` |
 
